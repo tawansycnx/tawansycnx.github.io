@@ -1,5 +1,5 @@
 PENDING DATA - do NOT upload this folder to GitHub.
-Go-live: copy these 4 files over menu/data/, then delete data-next.
+Go-live: copy these 5 files (menu.csv, menu.json, categories.csv, categories.json, print-layout.json) over menu/data/, then delete data-next.
 
 1-14: 320 -> 350
 2-3: 299 -> 320
@@ -18,3 +18,4 @@ Go-live: copy these 4 files over menu/data/, then delete data-next.
 4-13: REMOVED (Salted Egg Stir-Fry (Pad Khai Kem))
 5-8: 139 -> 149
 5-15: ADDED Khao Soi (id 87) Chicken: 150 | Beef: 180
+print-layout.json: page break after 4-15 (option C) + QR back page texts

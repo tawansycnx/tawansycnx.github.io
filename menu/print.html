@@ -44,6 +44,7 @@ body{background:#d9d4cc;color:var(--ink);font-family:var(--f-body);-webkit-print
 .toolbar button.primary{background:var(--accent);border-color:var(--accent);font-weight:600}
 .toolbar .info{opacity:.8}
 .toolbar .tip{flex-basis:100%;opacity:.7;font-size:12px}
+.toolbar .ver{flex-basis:100%;font-size:12px;font-family:monospace}
 #status{padding:40px;text-align:center;font:16px system-ui,sans-serif}
 
 /* ---------- A4 page ---------- */
@@ -155,6 +156,32 @@ body{background:#d9d4cc;color:var(--ink);font-family:var(--f-body);-webkit-print
 .filler .f-qr img{width:34mm;height:34mm;border-radius:2mm;background:#fff;padding:1mm;display:block}
 .filler .f-qr .t1{font-family:var(--f-title);font-weight:700;font-size:10pt;color:var(--frame);line-height:1.1}
 .filler .f-qr .t2{font-size:8pt;color:var(--muted);line-height:1.2}
+/* ---------- QR back page (printed on the back of the menu cover; texts from print-layout.json "back_page") ---------- */
+.back-page .b-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:4mm 8mm 0;text-align:center}
+.back-page .b-head .en{font-family:var(--f-title);font-weight:700;font-size:34pt;color:var(--frame);line-height:1.05}
+.back-page .b-head .th{font-family:var(--f-title);font-weight:600;font-size:22pt;color:var(--ink);margin-top:1mm}
+.back-page .b-head .cn{font-family:var(--f-cn);font-weight:600;font-size:16pt;color:var(--muted);margin-top:1mm}
+.back-page .b-qrs{display:flex;justify-content:center;gap:14mm;width:100%}
+.back-page .b-qr{flex:1;max-width:80mm;background:var(--cream);border-radius:6mm;padding:6mm 5mm;display:flex;flex-direction:column;align-items:center;gap:1.2mm}
+.back-page .b-qr img{width:58mm;height:58mm;background:#fff;padding:2mm;border-radius:3mm;display:block;margin-bottom:2.5mm}
+.back-page .b-qr .en{font-family:var(--f-title);font-weight:700;font-size:15pt;color:var(--name);line-height:1.15}
+.back-page .b-qr .th{font-weight:600;font-size:12pt;color:var(--name)}
+.back-page .b-qr .cn{font-family:var(--f-cn);font-size:11pt;color:var(--name)}
+.back-page .b-qr .sub{font-size:9pt;color:var(--muted);line-height:1.35;margin-top:1.5mm}
+.back-page .b-qr .sub .cn{font-size:8.5pt;color:var(--muted)}
+.back-page .b-halal{display:flex;align-items:center;gap:5mm;border:.5mm solid var(--halal);border-radius:5mm;padding:3mm 7mm}
+.back-page .b-halal img{width:20mm;height:20mm;object-fit:contain}
+.back-page .b-halal .en{font-family:var(--f-title);font-weight:700;font-size:20pt;color:var(--halal);line-height:1.1;text-align:left}
+.back-page .b-halal .tc{font-size:12pt;color:var(--halal);text-align:left}
+.back-page .b-halal .tc .cn{font-family:var(--f-cn)}
+.back-page .b-notes{display:flex;flex-direction:column;gap:2.6mm;width:100%;max-width:165mm}
+.back-page .b-note{display:flex;align-items:center;gap:4mm;text-align:left;background:var(--cream);border-radius:4mm;padding:2.6mm 5mm}
+.back-page .b-note .ic{font-size:16pt;flex:none;width:9mm;text-align:center}
+.back-page .b-note .en{font-weight:700;font-size:11.5pt;color:var(--ink)}
+.back-page .b-note .tc{font-size:10pt;color:var(--muted)}
+.back-page .b-note .tc .cn{font-family:var(--f-cn)}
+.back-page .b-foot{flex:none;display:flex;align-items:center;justify-content:center;gap:5mm;padding:3mm 0 1mm;color:var(--muted);font-size:9.5pt;line-height:1.35;text-align:left}
+.back-page .b-foot img{width:20mm;height:20mm;object-fit:contain}
 .filler.f-small{padding:2mm 6mm}
 .filler.f-small .f-logo{width:30mm;height:30mm}
 .filler.f-small .f-qr img{width:25mm;height:25mm}
@@ -198,9 +225,11 @@ body{background:#d9d4cc;color:var(--ink);font-family:var(--f-body);-webkit-print
   </label>
   <label><input type="checkbox" id="optCn" checked> Chinese description</label>
   <label><input type="checkbox" id="optOos"> Include out-of-stock dishes</label>
+  <label id="optBackWrap" hidden><input type="checkbox" id="optBack" checked> QR back page (last page)</label>
   <span class="info" id="pageCount"></span>
   <button class="primary" onclick="fitDescs(); window.print()">Print / Save as PDF</button>
   <span class="tip">Chrome print settings: Paper size A4 · Margins None · tick “Background graphics” · Scale 100 (Default).</span>
+  <span class="ver" id="verInfo"></span>
 </div>
 
 <div id="status">Loading menu…</div>
@@ -210,7 +239,11 @@ body{background:#d9d4cc;color:var(--ink);font-family:var(--f-body);-webkit-print
 (function(){
   // ?data=next -> pending data in ./data-next/ (prepared before go-live; Artee 2026-11-28)
   const DATA_DIR = new URLSearchParams(location.search).get('data') === 'next' ? './data-next/' : './data/';
+  const PRINT_VERSION = 'v2026-11-28.4';   // <- bump on every change
   const MENU_URL = DATA_DIR + 'menu.json';
+  const LAYOUT_URL = DATA_DIR + 'print-layout.json';   // optional print-only settings (manual page breaks)
+  let BREAKS = new Set();
+  let BACK = null;   // "back_page" texts from print-layout.json
   const CAT_URL  = DATA_DIR + 'categories.json';
   const LOGO     = '../logo-256.png';
   const HALAL    = '../images/res/halal.png';
@@ -222,6 +255,7 @@ body{background:#d9d4cc;color:var(--ink);font-family:var(--f-body);-webkit-print
     layout: PER_PAGE[params.get('layout')] ? params.get('layout') : 'classic',
     oos: params.get('oos') === '1',
     per: params.get('per') === '4' ? 4 : 3,          // default: 3 large dishes per page
+    back: params.get('back') !== '0',                // QR back page on by default (only shown if print-layout.json has "back_page")
   };
   const $ = id => document.getElementById(id);
   $('optPer').value = String(state.per);
@@ -368,6 +402,25 @@ body{background:#d9d4cc;color:var(--ink);font-family:var(--f-body);-webkit-print
     });
   }
 
+  // QR back page (Artee 2026-11-28): one extra A4 page at the end, printed on the back of the menu cover.
+  // All texts come from print-layout.json -> "back_page" (en / th / cn); QR images are files in images/res/.
+  function backPageHTML(b){
+    const t = (o, cls = '') => o ? `<div class="en ${cls}">${esc(o.en)}</div>${o.th || o.cn ? `<div class="tc">${o.th ? `<span class="th">${esc(o.th)}</span>` : ''}${o.th && o.cn ? ' · ' : ''}${o.cn ? `<span class="cn">${esc(o.cn)}</span>` : ''}</div>` : ''}` : '';
+    const qr = q => `<div class="b-qr"><img src="../images/res/${esc(q.image)}" alt="QR">
+        <div class="en">${esc(q.title.en)}</div><div class="th">${esc(q.title.th)}</div><div class="cn">${esc(q.title.cn)}</div>
+        ${q.sub ? `<div class="sub">${esc(q.sub.en)}<br>${esc(q.sub.th)}<br><span class="cn">${esc(q.sub.cn)}</span></div>` : ''}</div>`;
+    return `
+      <section class="page back-page">
+        <div class="b-body">
+          ${b.heading ? `<div class="b-head"><div class="en">${esc(b.heading.en)}</div><div class="th">${esc(b.heading.th)}</div><div class="cn">${esc(b.heading.cn)}</div></div>` : ''}
+          ${(b.qr || []).length ? `<div class="b-qrs">${b.qr.map(qr).join('')}</div>` : ''}
+          ${b.halal ? `<div class="b-halal"><img src="${HALAL}" alt="Halal"><div>${t(b.halal)}</div></div>` : ''}
+          ${(b.notes || []).length ? `<div class="b-notes">${b.notes.map(n => `<div class="b-note"><span class="ic">${esc(n.icon || '')}</span><div>${t(n)}</div></div>`).join('')}</div>` : ''}
+        </div>
+        <footer class="b-foot"><img src="${LOGO}" alt="Tawansy"><div>${(b.address || []).map(esc).join('<br>')}</div></footer>
+      </section>`;
+  }
+
   function render(menu, cats){
     const per = state.per;
     const order = cats.filter(c => c.id !== 'all').sort((a,b) => a.order - b.order);
@@ -383,12 +436,20 @@ body{background:#d9d4cc;color:var(--ink);font-family:var(--f-body);-webkit-print
       // 3 per page: always 3 (large).
       // Up to 4 (Artee 2026-10-06): fewest pages, every page 3 or 4 dishes, 4s first (6 -> 3+3, 7 -> 4+3, 10 -> 4+3+3).
       // Only when impossible (1, 2 or 5 dishes) a page gets fewer: 5 -> 3+2.
-      const sizes = per === 3 ? [] : splitPages(items.length);
-      if (per === 3) { for (let i = 0; i < items.length; i += 3) pages.push({ cat, items: items.slice(i, i + 3), cont: i > 0, rows: 3 }); }
-      else { let i = 0; sizes.forEach((sz, k) => {
-        // Sides (qr) page: 3 dishes + QR/logo tile in the 4th slot (Artee 2026-10-06)
-        const rows = (nc.qr && k === sizes.length - 1 && sz < 4) ? 4 : Math.max(sz, 3);
-        pages.push({ cat, items: items.slice(i, i + sz), cont: i > 0, rows }); i += sz; }); }
+      // Manual page breaks from print-layout.json ("page_break_after": dish numbers): the category is cut into
+      // segments and each segment is paged with the normal rules. Free space gets the standard filler tile.
+      const segs = [[]];
+      items.forEach((it, j) => { segs[segs.length - 1].push(it);
+        if (BREAKS.has(String(it.prefix).trim()) && j < items.length - 1) segs.push([]); });
+      let first = true;
+      segs.forEach((seg, si) => {
+        const lastSeg = si === segs.length - 1;
+        if (per === 3) { for (let i = 0; i < seg.length; i += 3) { pages.push({ cat, items: seg.slice(i, i + 3), cont: !first, rows: 3 }); first = false; } }
+        else { const sizes = splitPages(seg.length); let i = 0; sizes.forEach((sz, k) => {
+          // Sides (qr) page: 3 dishes + QR/logo tile in the 4th slot (Artee 2026-10-06)
+          const rows = (nc.qr && lastSeg && k === sizes.length - 1 && sz < 4) ? 4 : Math.max(sz, 3);
+          pages.push({ cat, items: seg.slice(i, i + sz), cont: !first, rows }); first = false; i += sz; }); }
+      });
     });
     const missing = menu.map(it => String(it.prefix).trim()).filter(p => !used.has(p));
     if (missing.length) console.warn('Not in any category:', missing);
@@ -406,8 +467,8 @@ body{background:#d9d4cc;color:var(--ink);font-family:var(--f-body);-webkit-print
           ${LEGEND.replace('<div class="legend">', '<div class="legend">' + optionsKey(p.items))}
           <span class="f-spacer"></span>
         </footer>
-      </section>`).join('');
-    $('pageCount').textContent = `${pages.length} pages · ${pages.reduce((s,p)=>s+p.items.length,0)} dishes` + (missing.length ? ` · NOT PLACED: ${missing.join(', ')}` : '');
+      </section>`).join('') + (BACK && state.back ? backPageHTML(BACK) : '');
+    $('pageCount').textContent = `${pages.length + (BACK && state.back ? 1 : 0)} pages${BACK && state.back ? ` (last = QR back page, p${pages.length + 1})` : ''} · ${pages.reduce((s,p)=>s+p.items.length,0)} dishes` + (missing.length ? ` · NOT PLACED: ${missing.join(', ')}` : '');
     fitKeys();
     fitTitles();
     fitDescs();
@@ -452,16 +513,27 @@ body{background:#d9d4cc;color:var(--ink);font-family:var(--f-body);-webkit-print
     const q = new URLSearchParams();
     if (state.per === 4) q.set('per', '4');
     if (state.oos) q.set('oos', '1');
-    if (DATA_DIR !== './data/') q.set('data', 'next');   // keep pending-data mode when options change
+    if (DATA_DIR !== './data/') q.set('data', 'next');
+    if (!state.back) q.set('back', '0');   // keep pending-data mode when options change
     history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
   }
 
-  Promise.all([MENU_URL, CAT_URL].map(u => fetch(u, { cache:'no-store' }).then(r => { if(!r.ok) throw new Error(u + ' ' + r.status); return r.json(); })))
-    .then(([menu, cats]) => {
+  const layoutReq = fetch(LAYOUT_URL, { cache:'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));   // missing file = no manual breaks
+  Promise.all([...[MENU_URL, CAT_URL].map(u => fetch(u, { cache:'no-store' }).then(r => { if(!r.ok) throw new Error(u + ' ' + r.status); return r.json(); })), layoutReq])
+    .then(([menu, cats, layout]) => {
+      BREAKS = new Set((layout.page_break_after || []).map(p => String(p).trim()));
+      BACK = layout.back_page || null;
+      if (BACK) { $('optBackWrap').hidden = false; $('optBack').checked = state.back; }
+      const unknown = [...BREAKS].filter(p => !menu.some(it => String(it.prefix).trim() === p));
+      if (unknown.length) console.warn('print-layout.json: page break after a dish that is not on the menu:', unknown);
       $('status').remove();
+      // version tag (Artee 2026-11-28): bump PRINT_VERSION on every change to this file
+      const nDish = menu.length;
+      $('verInfo').textContent = `print.html ${PRINT_VERSION} · file saved ${new Date(document.lastModified).toLocaleString('en-GB')} · data: ${DATA_DIR.replace(/^\.\/|\/$/g,'')} (${nDish} dishes)` + (BREAKS.size ? ` · page breaks after: ${[...BREAKS].join(', ')}` : '');
       const draw = () => { syncUrl(); render(menu, cats); };
       $('optPer').onchange = e => { state.per = Number(e.target.value); draw(); };
       $('optOos').onchange = e => { state.oos = e.target.checked; draw(); };
+      $('optBack').onchange = e => { state.back = e.target.checked; draw(); };
       if (DATA_DIR !== './data/') { const t = $('dataTag'); t.className = 'next'; t.textContent = 'PENDING DATA (data-next)'; }
       $('optCn').onchange = e => { document.body.classList.toggle('no-desc-cn', !e.target.checked); fitDescs(); };
       render(menu, cats);

@@ -1,0 +1,75 @@
+{
+  "page_break_after": [
+    "4-15"
+  ],
+  "_notes": {
+    "page_break_after": "Start a new printed page after these dish numbers. The free space gets the standard logo/QR tile. Remove a number to go back to normal paging.",
+    "4-15": "2026-11-28: 4-13 was removed; this break keeps page 19 (4-16, 4-17) the same as the printed menu, so one sheet less to reprint (option C).",
+    "back_page": "QR page printed on the back of the menu cover (last page of print.html). Edit the texts here; images = files in web-live/images/res/."
+  },
+  "back_page": {
+    "heading": {
+      "en": "Scan & Connect",
+      "th": "สแกนเลย",
+      "cn": "扫码了解更多"
+    },
+    "qr": [
+      {
+        "image": "qr-menu.svg",
+        "title": {
+          "en": "Full menu online",
+          "th": "เมนูออนไลน์",
+          "cn": "在线菜单"
+        },
+        "sub": {
+          "en": "All dishes with photos in Thai, English and Chinese",
+          "th": "ทุกเมนูพร้อมรูป ภาษาไทย อังกฤษ และจีน",
+          "cn": "全部菜品配图，泰文、英文、中文"
+        }
+      },
+      {
+        "image": "qr-review.svg",
+        "title": {
+          "en": "Review us on Google",
+          "th": "รีวิวเราบน Google",
+          "cn": "在Google上评价我们"
+        },
+        "sub": {
+          "en": "Enjoyed your meal? We would love your feedback.",
+          "th": "ชอบอาหารของเราไหม? บอกเราได้เลย",
+          "cn": "喜欢我们的菜吗？欢迎留下您的评价。"
+        }
+      }
+    ],
+    "halal": {
+      "en": "100% Halal Food",
+      "th": "อาหารฮาลาล 100%",
+      "cn": "100% 清真食品"
+    },
+    "notes": [
+      {
+        "icon": "🌶️",
+        "en": "Spice level on request: mild · medium · hot",
+        "th": "เลือกระดับความเผ็ดได้: น้อย · กลาง · มาก",
+        "cn": "可选辣度：微辣 · 中辣 · 特辣"
+      },
+      {
+        "icon": "⚠️",
+        "en": "Please tell our staff about any food allergies",
+        "th": "หากแพ้อาหาร กรุณาแจ้งพนักงาน",
+        "cn": "如有食物过敏，请告知服务员"
+      },
+      {
+        "icon": "🌿",
+        "en": "Many dishes can be made vegetarian — just ask",
+        "th": "หลายเมนูทำเป็นมังสวิรัติได้ สอบถามพนักงานได้เลย",
+        "cn": "许多菜品可做成素食，请咨询服务员"
+      }
+    ],
+    "address": [
+      "Tawansy Restaurant & Cafe",
+      "26/7 Huay Kaew Rd, Chang Phueak, Mueang Chiang Mai, Chiang Mai 50300",
+      "26/7 ถนนห้วยแก้ว ต.ช้างเผือก อ.เมืองเชียงใหม่ จ.เชียงใหม่ 50300"
+    ]
+  }
+}
