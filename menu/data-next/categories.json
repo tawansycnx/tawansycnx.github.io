@@ -1,0 +1,51 @@
+[
+  {
+    "id": "all",
+    "en_name": "All",
+    "th_name": "ทั้งหมด",
+    "cn_name": "全部",
+    "order": 0
+  },
+  {
+    "id": 1,
+    "en_name": "Snacks & Starters",
+    "th_name": "ของทานเล่น",
+    "cn_name": "小吃与开胃菜",
+    "order": 1
+  },
+  {
+    "id": 2,
+    "en_name": "Soups",
+    "th_name": "ซุป",
+    "cn_name": "汤类",
+    "order": 2
+  },
+  {
+    "id": 3,
+    "en_name": "Salads & Som Tum",
+    "th_name": "สลัด ยำ และส้มตำ",
+    "cn_name": "沙拉与青木瓜沙拉",
+    "order": 3
+  },
+  {
+    "id": 4,
+    "en_name": "Curries & Stir-fries",
+    "th_name": "แกงและผัด",
+    "cn_name": "咖喱与炒菜",
+    "order": 4
+  },
+  {
+    "id": 5,
+    "en_name": "Rice, Noodles & Pasta",
+    "th_name": "ข้าว เส้น และพาสต้า",
+    "cn_name": "米饭、面条与意面",
+    "order": 5
+  },
+  {
+    "id": 6,
+    "en_name": "Sides",
+    "th_name": "เครื่องเคียง",
+    "cn_name": "配菜",
+    "order": 6
+  }
+]

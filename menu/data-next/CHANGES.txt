@@ -1,0 +1,20 @@
+PENDING DATA - do NOT upload this folder to GitHub.
+Go-live: copy these 4 files over menu/data/, then delete data-next.
+
+1-14: 320 -> 350
+2-3: 299 -> 320
+2-4: 320 -> 380
+2-5: 149 -> Medium 149 / Large 249
+2-6: 149 -> Medium 149 / Large 249
+2-7: 169 -> Medium 169 / Large 269
+3-3: 159 -> 169
+3-4: 129 -> 149
+3-5: 280 -> 350
+3-6: 149 -> 169
+3-7: Shrimp: 169 | Squid: 169 | Seafood: 179 -> Shrimp: 180 | Squid: 180 | Seafood: 250
+4-7: 159 -> 169
+4-11: Shrimp: 189 | Squid: 189 | Seafood: 229 -> Shrimp: 229 | Squid: 229 | Seafood: 249
+4-12: 189 -> 199
+4-13: REMOVED (Salted Egg Stir-Fry (Pad Khai Kem))
+5-8: 139 -> 149
+5-15: ADDED Khao Soi (id 87) Chicken: 150 | Beef: 180
