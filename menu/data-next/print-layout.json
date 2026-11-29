@@ -1,12 +1,49 @@
 {
   "page_break_after": [
+    "2-2",
+    "3-12",
     "4-15"
   ],
   "_notes": {
     "page_break_after": "Start a new printed page after these dish numbers. The free space gets the standard logo/QR tile. Remove a number to go back to normal paging.",
-    "4-15": "2026-11-28: 4-13 was removed; this break keeps page 19 (4-16, 4-17) the same as the printed menu, so one sheet less to reprint (option C).",
+    "rule": "Page breaks are used ONLY where normal paging would leave a page with one single dish (then the last pages become 2 + 2). Never to save reprints (Artee 2026-11-28).",
+    "2-2": "Soups (7 dishes): 2+3+2 - EXCEPTION to the rule, chosen by Artee 2026-11-29: pumpkin + carrot on their own page; the hot-pot Tom Yums 2-3, 2-4, 2-5 on one page, so new 2-3/2-4 hot-pot photos mean reprinting only one sheet.",
+    "3-12": "Salads (13 dishes): 3+3+3+3+1 -> 3+3+3+2+2.",
+    "4-15": "Curries (16 dishes): 3+3+3+3+3+1 -> 3+3+3+3+2+2.",
+    "dish_highlights": "Per group: round photo inset (image in web-live/images/res/, optional label) + icon next to the price (price_icon_option = which option gets it; none = the single price) + legend in the footer key. Optional \"note\" = extra bold line after the description (not used).",
     "back_page": "QR page printed on the back of the menu cover (last page of print.html). Edit the texts here; images = files in web-live/images/res/."
   },
+  "dish_highlights": [
+    {
+      "dishes": [
+        "2-5",
+        "2-6",
+        "2-7"
+      ],
+      "inset_image": "hotpot-empty.svg",
+      "inset_label": "Large",
+      "price_icon": "hotpot-empty.svg",
+      "price_icon_option": "Large",
+      "legend": {
+        "en": "Served in a hot pot",
+        "th": "เสิร์ฟในหม้อไฟ",
+        "cn": "火锅上桌"
+      }
+    },
+    {
+      "dishes": [
+        "2-3",
+        "2-4"
+      ],
+      "inset_image": "hotpot-empty.svg",
+      "price_icon": "hotpot-empty.svg",
+      "legend": {
+        "en": "Served in a hot pot",
+        "th": "เสิร์ฟในหม้อไฟ",
+        "cn": "火锅上桌"
+      }
+    }
+  ],
   "back_page": {
     "heading": {
       "en": "Scan & Connect",

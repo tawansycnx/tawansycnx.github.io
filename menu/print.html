@@ -113,10 +113,22 @@ body{background:#d9d4cc;color:var(--ink);font-family:var(--f-body);-webkit-print
 .d-opts div{white-space:nowrap}
 .d-opts .lbl{font-weight:600;color:var(--muted)}
 .d-opts .val{font-weight:700;margin-left:1.5mm}
+.p-icon{font-size:1.05em;margin-right:1mm;font-weight:400}
+.p-icon img{height:1.35em;width:auto;vertical-align:-.35em}   /* image icon (e.g. empty hot pot) */
+.okey .k-icon img{height:1.6em;width:auto;vertical-align:-.45em;margin-right:.6mm}   /* highlight icon next to a price (e.g. hot pot) */
 .oos-tag{position:absolute;top:2mm;left:2mm;background:rgba(0,0,0,.65);color:#fff;font-size:7pt;font-weight:700;padding:.8mm 2mm;border-radius:2mm}
 .d-photo{position:relative}
 .d-photo.cutout{background:none;border-radius:0;overflow:visible}
 .d-photo.cutout img{object-fit:contain}
+/* Dish highlights from print-layout.json "dish_highlights" (2026-11-28: hot pot for Large soups) */
+.d-inset{position:absolute;left:2mm;bottom:3.5mm;width:30mm;height:30mm;border-radius:50%;background:var(--cream);border:.8mm solid var(--accent);
+  box-shadow:0 .6mm 2mm rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;z-index:2}
+.dish.flip .d-inset{left:auto;right:2mm}
+.d-inset img{width:84%;height:84%;object-fit:contain;display:block}
+.d-inset span{position:absolute;bottom:-2.6mm;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-weight:700;font-size:8pt;line-height:1;padding:.9mm 2.6mm;border-radius:10mm;white-space:nowrap}
+.layout-classic .rows-4 .d-inset{width:24mm;height:24mm}
+.d-note{font-weight:700;color:var(--accent);line-height:1.25;flex-shrink:0;margin-top:1.4mm;font-size:9pt}
+.layout-classic .rows-3 .d-note{font-size:10.5pt;margin-top:2mm}
 
 /* ---------- CLASSIC layout: 4 dishes per page, photo alternates left/right ---------- */
 .layout-classic .p-body{grid-template-rows:repeat(var(--rows,4),1fr)}
@@ -239,11 +251,12 @@ body{background:#d9d4cc;color:var(--ink);font-family:var(--f-body);-webkit-print
 (function(){
   // ?data=next -> pending data in ./data-next/ (prepared before go-live; Artee 2026-11-28)
   const DATA_DIR = new URLSearchParams(location.search).get('data') === 'next' ? './data-next/' : './data/';
-  const PRINT_VERSION = 'v2026-11-28.4';   // <- bump on every change
+  const PRINT_VERSION = 'v2026-11-29.3';   // <- bump on every change
   const MENU_URL = DATA_DIR + 'menu.json';
   const LAYOUT_URL = DATA_DIR + 'print-layout.json';   // optional print-only settings (manual page breaks)
   let BREAKS = new Set();
   let BACK = null;   // "back_page" texts from print-layout.json
+  let HIGHLIGHTS = new Map();   // dish number -> { inset_image, inset_label, note } from print-layout.json "dish_highlights"
   const CAT_URL  = DATA_DIR + 'categories.json';
   const LOGO     = '../logo-256.png';
   const HALAL    = '../images/res/halal.png';
@@ -296,11 +309,17 @@ body{background:#d9d4cc;color:var(--ink);font-family:var(--f-body);-webkit-print
   const badges = s => String(s||'').split(/[,|]+/).map(b => b.trim()).filter(Boolean);
   const prefixNum = p => String(p||'').split('-').map(Number);
 
+  // a highlight icon is text (emoji) or an image file name in images/res/ (e.g. hotpot-empty.svg)
+  const iconHTML = ic => /\.(svg|png|webp|jpe?g)$/i.test(ic) ? `<img src="../images/res/${esc(ic)}" alt="">` : esc(ic);
   function dishHTML(it, idx, rows){
+    const hl = HIGHLIGHTS.get(String(it.prefix).trim());
+    // highlight icon: next to the option named in "price_icon_option" (e.g. Large), or next to the single price
+    const icon = hl && hl.price_icon ? `<span class="p-icon">${iconHTML(hl.price_icon)}</span>` : '';
+    const iconFor = o => icon && hl.price_icon_option && o.label.split(' | ').includes(hl.price_icon_option) ? icon : '';
     const opts = groupByPrice(parseOptions(it.options_en));
     const priceHTML = opts.length
-      ? `<div class="d-opts">${opts.map(o=>`<div><span class="lbl">${esc(o.label)}</span><span class="val">${esc(o.price)}</span></div>`).join('')}</div>`
-      : (it.price ? `<div class="d-price">${esc(it.price)}</div>` : '');
+      ? `<div class="d-opts">${opts.map(o=>`<div>${iconFor(o)}<span class="lbl">${esc(o.label)}</span><span class="val">${esc(o.price)}</span></div>`).join('')}</div>`
+      : (it.price ? `<div class="d-price">${hl && !hl.price_icon_option ? icon : ''}${esc(it.price)}</div>` : '');
     // Print = icons only (legend in the footer). No halal (logo in footer), no "new" (Artee, 2026-10-06)
     const b = badges(it.badges).map(t => { const [x0, q] = t.split('@'); const x = x0.trim().toLowerCase(); return { x, q: q ? q.trim() : '' }; })
       .filter(o => PRINT_ICONS[o.x])
@@ -308,15 +327,17 @@ body{background:#d9d4cc;color:var(--ink);font-family:var(--f-body);-webkit-print
     if (String(it.sig) === '1') b.unshift('<span class="bdg sig">★</span>');
     const flip = (state.layout === 'classic' && idx % 2 === 1) ? ' flip' : '';
     const oos = isOos(it);
+    const inset = hl && hl.inset_image ? `<div class="d-inset"><img src="../images/res/${esc(hl.inset_image)}" alt="">${hl.inset_label ? `<span>${esc(hl.inset_label)}</span>` : ''}</div>` : '';
     return `
       <article class="dish${flip}">
-        <div class="d-photo">${it.image_url ? `<img src="${esc(photoUrl(it.image_url, rows && rows <= 3 ? 1024 : 640))}" alt="">` : ''}${oos ? '<span class="oos-tag">OUT OF STOCK</span>' : ''}</div>
+        <div class="d-photo">${it.image_url ? `<img src="${esc(photoUrl(it.image_url, rows && rows <= 3 ? 1024 : 640))}" alt="">` : ''}${oos ? '<span class="oos-tag">OUT OF STOCK</span>' : ''}${inset}</div>
         <div class="d-text">
           <div class="d-head"><span class="d-num">${esc(it.prefix)}</span> <span class="d-th">${esc(it.th_name)}</span></div>
           <div class="d-en">${esc(it.en_name)}</div>
           ${it.cn_name ? `<div class="d-cn">${esc(it.cn_name)}</div>` : ''}
           ${it.desc_en ? `<div class="d-desc">${esc(it.desc_en)}</div>` : ''}
           ${it.desc_cn ? `<div class="d-desc-cn">${esc(it.desc_cn)}</div>` : ''}
+          ${hl && hl.note ? `<div class="d-note">${esc(hl.note)}</div>` : ''}
           <div class="d-bottom"><div class="d-badges">${b.join('')}</div>${priceHTML}</div>
         </div>
       </article>`;
@@ -338,14 +359,18 @@ body{background:#d9d4cc;color:var(--ink);font-family:var(--f-body);-webkit-print
 
   // Options key: the option words used on THIS page, in EN · TH · CN (one line in the footer; Artee 2026-10-06)
   function optionsKey(items){
+    const extra = [...new Set(items.map(it => HIGHLIGHTS.get(String(it.prefix).trim())).filter(h => h && h.price_icon && h.legend)
+      .map(h => `<span class="k-icon">${iconHTML(h.price_icon)}</span>${esc([h.legend.en, h.legend.th, h.legend.cn].filter(Boolean).join(' · '))}`))];
     const seen = new Map();
     const lab = v => String(v||'').split(/[|;]+/).map(x => x.split(/[:=]/)[0].trim());
     items.forEach(it => {
       const en = lab(it.options_en), th = lab(it.options_th), cn = lab(it.options_cn);
       en.forEach((w, i) => { if (w && !seen.has(w)) seen.set(w, [th[i] || '', cn[i] || '']); });
     });
-    if (!seen.size) return '';
-    return `<span class="okey">${[...seen].map(([en, [th, cn]]) => `<span>${esc([...new Set([en, th, cn].filter(Boolean))].join(' · '))}</span>`).join('')}</span>`;
+    // a word that is the same in every language (e.g. Medium / Large) needs no key entry (Artee 2026-11-29)
+    [...seen].forEach(([en, [th, cn]]) => { if ((!th || th === en) && (!cn || cn === en)) seen.delete(en); });
+    if (!seen.size && !extra.length) return '';
+    return `<span class="okey">${[...seen].map(([en, [th, cn]]) => `<span>${esc([...new Set([en, th, cn].filter(Boolean))].join(' · '))}</span>`).join('')}${extra.map(x => `<span>${x}</span>`).join('')}</span>`;   // extra = already escaped HTML
   }
   // keep the key on one line: shrink the text a little if a page ever has too many words
   function fitKeys(){
@@ -480,7 +505,7 @@ body{background:#d9d4cc;color:var(--ink);font-family:var(--f-body);-webkit-print
   // Converting each photo to JPEG first keeps the saved PDF small.
   const jpegCache = {};
   function toJpeg(){
-    const imgs = [...document.querySelectorAll('.d-photo img')];
+    const imgs = [...document.querySelectorAll('.d-photo > img')];   // dish photos only (not the round inset)
     return Promise.all(imgs.map(img => new Promise(done => {
       const src = img.getAttribute('src');
       const box = img.parentElement;
@@ -523,6 +548,8 @@ body{background:#d9d4cc;color:var(--ink);font-family:var(--f-body);-webkit-print
     .then(([menu, cats, layout]) => {
       BREAKS = new Set((layout.page_break_after || []).map(p => String(p).trim()));
       BACK = layout.back_page || null;
+      HIGHLIGHTS = new Map();
+      (layout.dish_highlights || []).forEach(h => (h.dishes || []).forEach(d => HIGHLIGHTS.set(String(d).trim(), h)));
       if (BACK) { $('optBackWrap').hidden = false; $('optBack').checked = state.back; }
       const unknown = [...BREAKS].filter(p => !menu.some(it => String(it.prefix).trim() === p));
       if (unknown.length) console.warn('print-layout.json: page break after a dish that is not on the menu:', unknown);

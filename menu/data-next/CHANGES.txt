@@ -6,16 +6,21 @@ Go-live: copy these 5 files (menu.csv, menu.json, categories.csv, categories.jso
 2-4: 320 -> 380
 2-5: 149 -> Medium 149 / Large 249
 2-6: 149 -> Medium 149 / Large 249
-2-7: 169 -> Medium 169 / Large 269
+2-7: 169 -> Medium 169 / Large 259
 3-3: 159 -> 169
 3-4: 129 -> 149
 3-5: 280 -> 350
 3-6: 149 -> 169
-3-7: Shrimp: 169 | Squid: 169 | Seafood: 179 -> Shrimp: 180 | Squid: 180 | Seafood: 250
+3-7: REMOVED (Glass Noodle Salad (Yum Wun Sen))
 4-7: 159 -> 169
-4-11: Shrimp: 189 | Squid: 189 | Seafood: 229 -> Shrimp: 229 | Squid: 229 | Seafood: 249
+4-11: Shrimp: 189 | Squid: 189 | Seafood: 229 -> Shrimp: 249 | Squid: 249 | Seafood: 269
 4-12: 189 -> 199
 4-13: REMOVED (Salted Egg Stir-Fry (Pad Khai Kem))
+4-15: 179 -> 199
+4-16: Chicken: 149 | Beef: 169 | Seafood: 189 -> Chicken: 149 | Beef: 169 | Seafood: 199
+5-4: Chicken: 110 | Beef: 129 | Shrimp: 179 | Squid: 179 | Seafood: 179 -> Chicken: 110 | Beef: 139 | Shrimp: 179 | Squid: 179 | Seafood: 179
+5-5: Chicken: 110 | Beef: 129 | Seafood: 179 -> Chicken: 110 | Beef: 139 | Seafood: 179
 5-8: 139 -> 149
+5-11: 125 -> 149
 5-15: ADDED Khao Soi (id 87) Chicken: 150 | Beef: 180
-print-layout.json: page break after 4-15 (option C) + QR back page texts
+print-layout.json: page breaks after 2-2, 3-12, 4-15 (no single-dish pages) + hot-pot highlight (2-3..2-7) + QR back page texts
